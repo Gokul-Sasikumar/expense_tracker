@@ -1,0 +1,45 @@
+<h2>Expense Tracker</h2>
+
+<input id="title" placeholder="Expense name">
+<input id="amount" placeholder="Amount">
+<button onclick="addExpense()">Add</button>
+
+<ul id="list"></ul>
+
+<script>
+async function addExpense() {
+  await fetch("/api/expense", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({
+      title: title.value,
+      amount: amount.value,
+      date: new Date()
+    })
+  });
+  load();
+}
+
+async function load() {
+  let res = await fetch("/api/expense");
+  let data = await res.json();
+
+  list.innerHTML = "";
+
+  data.forEach(e => {
+    list.innerHTML += `
+      <li>
+        ${e.title} - ₹${e.amount}
+        <button onclick="del('${e._id}')">X</button>
+      </li>
+    `;
+  });
+}
+
+async function del(id) {
+  await fetch("/api/expense?id="+id, {method:"DELETE"});
+  load();
+}
+
+load();
+</script>
